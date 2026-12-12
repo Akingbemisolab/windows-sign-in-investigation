@@ -1,0 +1,66 @@
+{
+  "host_rows": 443,
+  "directory_rows": 180,
+  "host_time_coverage": [
+    "2025-03-10 07:11:57",
+    "2025-03-12 02:52:07"
+  ],
+  "directory_time_coverage": [
+    "2025-03-10 02:15:45",
+    "2025-03-11 20:45:08"
+  ],
+  "host_authentication_counts": [
+    {
+      "event_code": 4624,
+      "events": 135
+    },
+    {
+      "event_code": 4625,
+      "events": 44
+    }
+  ],
+  "failure_reasons": [
+    {
+      "failure_reason": "bad_password",
+      "failures": 29
+    },
+    {
+      "failure_reason": "password_expired",
+      "failures": 9
+    },
+    {
+      "failure_reason": "outside_logon_hours",
+      "failures": 4
+    },
+    {
+      "failure_reason": "account_disabled",
+      "failures": 2
+    }
+  ],
+  "failed_logon_account_host_groups_ge_2": [
+    {
+      "account_id": "62",
+      "hostname": "HOST-8606",
+      "failures": 2
+    }
+  ],
+  "same_account_host_pairs_30_minutes": 0,
+  "same_account_host_pairs_120_minutes": [
+    {
+      "failure_id": 238,
+      "success_id": 333,
+      "account_id": "62",
+      "hostname": "HOST-8606",
+      "failure_time": "2025-03-11 15:06:44",
+      "success_time": "2025-03-11 16:41:50",
+      "seconds_elapsed": 5706,
+      "failure_source": "192.0.2.155",
+      "success_source": "203.0.113.69",
+      "failure_type": 3,
+      "success_type": 2,
+      "failure_reason": "password_expired"
+    }
+  ],
+  "same_account_host_source_pairs_120_minutes": 0,
+  "directory_rows_for_account_62": []
+}

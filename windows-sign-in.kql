@@ -1,0 +1,56 @@
+// Read-only queries. Run each numbered block separately.
+// Setup and CSV schemas: see README.md.
+
+// 1. Confirm event counts by outcome.
+HostEvents
+| where event_code in (4624, 4625)
+| summarize Events=count() by event_code
+| order by event_code asc
+
+// 2. Count failed logons by reason.
+HostEvents
+| where event_code == 4625
+| summarize Failures=count() by failure_reason
+| order by Failures desc
+
+// 3. Find repeated failures for the same account and host across the sample.
+// This is not a short-window burst detector.
+HostEvents
+| where event_code == 4625 and isnotempty(account_id) and isnotempty(hostname)
+| summarize Failures=count(), FirstSeen=min(logged_at), LastSeen=max(logged_at)
+    by account_id, hostname
+| where Failures >= 2
+| order by Failures desc
+
+// 4. Match failure to a later success using account + host.
+// Count all event pairs rather than unique accounts. Positive time only.
+let Failures = HostEvents
+    | where event_code == 4625 and isnotempty(account_id) and isnotempty(hostname)
+    | project account_id, hostname, FailureId=id, FailureTime=logged_at,
+        FailureIP=source_ip, FailureType=logon_type, failure_reason;
+let Successes = HostEvents
+    | where event_code == 4624 and isnotempty(account_id) and isnotempty(hostname)
+    | project account_id, hostname, SuccessId=id, SuccessTime=logged_at,
+        SuccessIP=source_ip, SuccessType=logon_type;
+let Pairs = Failures
+    | join kind=inner (Successes) on account_id, hostname
+    | extend Elapsed=SuccessTime-FailureTime
+    | where Elapsed > 0s and Elapsed <= 120m
+    | extend SameSource=isnotempty(FailureIP) and FailureIP == SuccessIP,
+        SameLogonType=FailureType == SuccessType;
+Pairs
+| summarize Pairs30m=countif(Elapsed <= 30m), Pairs120m=count(),
+    SameSource120m=countif(SameSource)
+
+// 5. Account timeline. Use only after identifying a candidate.
+HostEvents
+| where account_id == "62" and event_code in (4624, 4625)
+| project SourceRow=id, logged_at, hostname, account_id, event_code,
+    logon_type, source_ip, failure_reason
+| order by logged_at asc, SourceRow asc
+
+// 6. Search the available domain-controller sample for corroboration.
+// Summarize without a group key so zero matches return an explicit 0.
+DirectoryEvents
+| where account_id == "62"
+| summarize DirectoryEventsForAccount=count()
